@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sports Scoreboard</title>
+  <style>
+    :root { color-scheme: light; --ink:#17251f; --muted:#718078; --green:#176b4b; --lime:#d8f36a; --line:#e3e9e4; --paper:#fff; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:#f4f6f2; color:var(--ink); font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .page { max-width:1080px; margin:0 auto; padding:44px 24px 64px; }
+    header { display:flex; align-items:center; justify-content:space-between; margin-bottom:36px; }
+    .brand { display:flex; align-items:center; gap:11px; font-weight:800; letter-spacing:-.04em; font-size:19px; }
+    .brand-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:12px; background:var(--green); color:white; font-size:19px; }
+    .live { color:var(--green); font-size:12px; font-weight:750; letter-spacing:.12em; text-transform:uppercase; }
+    .hero { display:grid; grid-template-columns:1fr auto; align-items:end; gap:20px; margin-bottom:28px; }
+    .eyebrow { color:var(--green); text-transform:uppercase; letter-spacing:.15em; font-size:11px; font-weight:800; }
+    h1 { margin:8px 0 8px; font-size:clamp(34px,6vw,58px); letter-spacing:-.065em; line-height:1; }
+    .sub { color:var(--muted); margin:0; font-size:15px; }
+    button { font:inherit; cursor:pointer; }
+    .button { border:0; border-radius:11px; padding:12px 17px; font-weight:750; transition:transform .15s,background .15s; }
+    .button:hover { transform:translateY(-1px); }
+    .button-primary { background:var(--green); color:white; }
+    .button-primary:hover { background:#10583d; }
+    .button-light { color:var(--green); background:#eaf2ec; }
+    .button-quiet { color:#65746c; background:transparent; padding:8px; }
+    .layout { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr); gap:20px; align-items:start; }
+    .panel { background:var(--paper); border:1px solid var(--line); border-radius:18px; box-shadow:0 8px 28px #1c35240b; }
+    .panel-head { display:flex; justify-content:space-between; align-items:center; padding:20px 22px 16px; border-bottom:1px solid var(--line); }
+    h2 { margin:0; font-size:17px; letter-spacing:-.025em; }
+    .hint { color:var(--muted); font-size:12px; }
+    #teams { padding:4px 20px 14px; }
+    .team { padding:19px 2px 17px; border-bottom:1px solid var(--line); }
+    .team:last-child { border-bottom:0; }
+    .team-top { display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:8px; margin-bottom:13px; }
+    input { min-width:0; font:inherit; color:var(--ink); background:#fbfcfa; border:1px solid var(--line); border-radius:9px; padding:10px 11px; outline:none; }
+    input:focus { border-color:#6cac89; box-shadow:0 0 0 3px #176b4b17; }
+    .team-name { font-weight:750; }
+    .players { display:grid; gap:8px; }
+    .player-row { display:grid; grid-template-columns:1fr 92px 30px; gap:8px; }
+    .player-row input { padding:9px 10px; font-size:14px; }
+    .remove { border:0; border-radius:8px; color:#9a625d; background:transparent; font-size:18px; }
+    .remove:hover { background:#fff1ef; }
+    .team-actions { display:flex; gap:8px; margin-top:11px; }
+    .team-actions .button { padding:8px 11px; font-size:12px; }
+    .footer-actions { display:flex; justify-content:space-between; align-items:center; padding:14px 20px 20px; }
+    .results { overflow:hidden; }
+    .empty { padding:40px 24px; text-align:center; color:var(--muted); font-size:14px; line-height:1.6; }
+    .empty-icon { width:50px; height:50px; margin:0 auto 14px; display:grid; place-items:center; border-radius:16px; background:#eff5e8; font-size:23px; }
+    .winner { padding:20px 22px; background:var(--green); color:white; }
+    .winner-label { color:#c8e2d3; text-transform:uppercase; font-size:10px; letter-spacing:.16em; font-weight:800; }
+    .winner-name { margin-top:5px; font-size:25px; font-weight:800; letter-spacing:-.04em; }
+    .winner-score { color:#d3e8d9; font-size:13px; margin-top:3px; }
+    .rank-list { padding:7px 20px 15px; }
+    .rank { display:grid; grid-template-columns:30px 1fr auto; align-items:center; gap:11px; padding:14px 1px; border-bottom:1px solid var(--line); }
+    .rank:last-child { border-bottom:0; }
+    .place { width:27px; height:27px; display:grid; place-items:center; border-radius:9px; background:#f1f4f1; color:#68776e; font-size:12px; font-weight:800; }
+    .rank:first-child .place { background:#eff7d8; color:#526d0c; }
+    .rank-team { font-size:14px; font-weight:750; }
+    .rank-best { margin-top:3px; color:var(--muted); font-size:11px; }
+    .rank-score { font-size:17px; font-weight:800; text-align:right; }
+    .rank-points { color:var(--muted); font-size:10px; text-align:right; }
+    .toast { min-height:18px; color:#a44339; font-size:12px; padding:0 20px 12px; }
+    @media(max-width:760px) { .page{padding:28px 16px 45px}.layout{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.hero>.button{justify-self:start}header{margin-bottom:28px} }
+    @media(max-width:420px) { .team-top{grid-template-columns:1fr auto auto}.player-row{grid-template-columns:1fr 76px 28px}.panel-head{padding-left:16px;padding-right:16px}#teams{padding-left:15px;padding-right:15px} }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="brand"><span class="brand-mark">✦</span> COURTSIDE <span style="color:#93a198;font-weight:500">/ SCOREBOARD</span></div>
+      <div class="live">● &nbsp; Match desk</div>
+    </header>
+    <section class="hero">
+      <div><div class="eyebrow">The game, at a glance</div><h1>Sports Scoreboard</h1><p class="sub">Add your teams, enter player scores, and see who takes the lead.</p></div>
+      <button class="button button-primary" id="showResults">Calculate results&nbsp; ↗</button>
+    </section>
+    <section class="layout">
+      <div class="panel">
+        <div class="panel-head"><h2>Match setup</h2><span class="hint">Enter a name and score for each player</span></div>
+        <div id="teams"></div>
+        <div class="footer-actions"><button class="button button-light" id="addTeam">＋ Add team</button><span class="hint" id="teamCount"></span></div>
+        <div class="toast" id="message" role="status"></div>
+      </div>
+      <div class="panel results" id="resultsPanel">
+        <div class="panel-head"><h2>Team standings</h2><span class="hint" id="standingsHint">Ready when you are</span></div>
+        <div id="standings"><div class="empty"><div class="empty-icon">🏆</div><strong>Your scoreboard is waiting.</strong><br>Enter the players and scores, then calculate results.</div></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    const teamsElement = document.getElementById('teams');
+    let teamNumber = 0;
+
+    function addPlayer(teamPlayers) {
+      const row = document.createElement('div');
+      row.className = 'player-row';
+      row.innerHTML = '<input class="player-name" type="text" placeholder="Player name" aria-label="Player name"><input class="player-score" type="number" min="0" step="1" value="0" placeholder="Score" aria-label="Player score"><button class="remove" type="button" title="Remove player" aria-label="Remove player">×</button>';
+      row.querySelector('.remove').addEventListener('click', () => {
+        if (teamPlayers.children.length > 1) row.remove();
+        else document.getElementById('message').textContent = 'Each team needs at least one player.';
+      });
+      teamPlayers.appendChild(row);
+    }
+
+    function addTeam(name = '') {
+      teamNumber++;
+      const card = document.createElement('section');
+      card.className = 'team';
+      card.innerHTML = `<div class="team-top"><input class="team-name" type="text" placeholder="Team ${teamNumber}" aria-label="Team name" value="${name}"><span class="hint">TEAM ${String(teamNumber).padStart(2, '0')}</span><button class="remove" type="button" title="Remove team" aria-label="Remove team">×</button></div><div class="players"></div><div class="team-actions"><button class="button button-light add-player" type="button">＋ Add player</button></div>`;
+      card.querySelector('.remove').addEventListener('click', () => {
+        if (teamsElement.children.length > 2) { card.remove(); updateTeamCount(); }
+        else document.getElementById('message').textContent = 'Keep at least two teams to compare scores.';
+      });
+      const players = card.querySelector('.players');
+      addPlayer(players);
+      card.querySelector('.add-player').addEventListener('click', () => addPlayer(players));
+      teamsElement.appendChild(card);
+      updateTeamCount();
+    }
+
+    function updateTeamCount() {
+      document.getElementById('teamCount').textContent = `${teamsElement.children.length} teams`;
+    }
+
+    async function calculateResults() {
+      const message = document.getElementById('message');
+      message.textContent = '';
+      const cards = Array.from(teamsElement.children);
+      if (cards.length < 2) { message.textContent = 'Add at least two teams to calculate standings.'; return; }
+      const form = new URLSearchParams();
+      form.set('teamCount', cards.length);
+      for (let teamIndex = 0; teamIndex < cards.length; teamIndex++) {
+        const card = cards[teamIndex];
+        const name = card.querySelector('.team-name').value.trim();
+        const rows = card.querySelectorAll('.player-row');
+        if (!name) { message.textContent = 'Please enter a name for every team.'; card.querySelector('.team-name').focus(); return; }
+        form.set(`teamName_${teamIndex}`, name);
+        form.set(`playerCount_${teamIndex}`, rows.length);
+        for (let playerIndex = 0; playerIndex < rows.length; playerIndex++) {
+          const row = rows[playerIndex];
+          const playerName = row.querySelector('.player-name').value.trim();
+          const scoreInput = row.querySelector('.player-score');
+          const score = Number(scoreInput.value);
+          if (!playerName || scoreInput.value === '' || !Number.isInteger(score) || score < 0) {
+            message.textContent = `Enter a player name and a whole, non-negative score for ${name}.`;
+            (!playerName ? row.querySelector('.player-name') : scoreInput).focus(); return;
+          }
+          form.set(`playerName_${teamIndex}_${playerIndex}`, playerName);
+          form.set(`playerScore_${teamIndex}_${playerIndex}`, scoreInput.value);
+        }
+      }
+      const button = document.getElementById('showResults');
+      button.disabled = true;
+      button.textContent = 'Calculating...';
+      try {
+        const response = await fetch('/api/score', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          body: form.toString()
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'The Java server could not calculate these scores.');
+        renderResults(data.teams);
+      } catch (error) {
+        message.textContent = error.message.includes('fetch')
+          ? 'Cannot reach the Java server. Start SportsScoreboard.java, then open http://localhost:8080.'
+          : error.message;
+      } finally {
+        button.disabled = false;
+        button.innerHTML = 'Calculate results&nbsp; ↗';
+      }
+    }
+
+    function renderResults(results) {
+      const winner = results[0];
+      const standings = document.getElementById('standings');
+      standings.innerHTML = `<div class="winner"><div class="winner-label">🏆 &nbsp; Match winner</div><div class="winner-name">${escapeHtml(winner.name)}</div><div class="winner-score">${winner.total} total points</div></div><div class="rank-list">${results.map((team, index) => `<div class="rank"><div class="place">${index + 1}</div><div><div class="rank-team">${escapeHtml(team.name)}</div><div class="rank-best">Top scorer: ${escapeHtml(team.topPlayer.name)} · ${team.topPlayer.score} pts</div></div><div><div class="rank-score">${team.total}</div><div class="rank-points">POINTS</div></div></div>`).join('')}</div>`;
+      document.getElementById('standingsHint').textContent = `${results.length} teams ranked`;
+    }
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+    }
+
+    document.getElementById('addTeam').addEventListener('click', () => addTeam());
+    document.getElementById('showResults').addEventListener('click', calculateResults);
+    addTeam('Falcons');
+    addTeam('Tigers');
+  </script>
+</body>
+</html>
